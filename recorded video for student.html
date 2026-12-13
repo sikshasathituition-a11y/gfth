@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Shikshya Sathi Home Tuition - Student Portal</title>
+  <style>
+    :root {
+      --red-dark: #991b1b;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --yellow-dark: #ca8a04;
+      --yellow: #facc15;
+      --yellow-light: #fef9c3;
+      --bg: #fffbeb;
+      --text: #1f2937;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    header {
+      background: linear-gradient(135deg, var(--red-dark), var(--red));
+      color: var(--white);
+      padding: 16px 24px;
+      border-bottom: 5px solid var(--yellow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .brand h1 { font-size: 1.6rem; color: var(--yellow); letter-spacing: 0.5px; }
+    .brand p { font-size: 0.9rem; color: #fef08a; }
+
+    .mode-switcher {
+      display: flex;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 5px;
+      border-radius: 10px;
+      border: 2px solid var(--yellow);
+      gap: 6px;
+    }
+
+    .mode-btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 7px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--yellow-light);
+      transition: all 0.25s;
+      font-size: 0.95rem;
+    }
+
+    .mode-btn.active {
+      background: var(--yellow);
+      color: var(--red-dark);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .file-warning {
+      display: none;
+      background: #fef08a;
+      color: #7f1d1d;
+      border-bottom: 2px solid #dc2626;
+      padding: 10px 20px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .container { max-width: 1320px; margin: 24px auto; padding: 0 18px; }
+
+    .workspace {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      align-items: flex-start;
+    }
+
+    .player-panel {
+      background: var(--white);
+      border: 3px solid var(--red);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(185, 28, 28, 0.12);
+      transition: width 0.3s ease;
+    }
+
+    .workspace.half-view .player-panel { width: calc(50% - 11px); }
+    .workspace.half-view .content-panel { width: calc(50% - 11px); }
+    .workspace.full-view .player-panel { width: 100%; }
+    .workspace.full-view .content-panel { width: 100%; }
+
+    @media (max-width: 960px) {
+      .workspace.half-view .player-panel,
+      .workspace.half-view .content-panel { width: 100%; }
+    }
+
+    .player-header {
+      background: var(--red);
+      color: var(--white);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .player-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .size-btn {
+      background: var(--yellow);
+      color: var(--red-dark);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .size-btn.active { background: var(--white); color: var(--red-dark); outline: 2px solid var(--yellow); }
+
+    .video-box {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #111827;
+    }
+    .video-box iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: none;
+    }
+    .video-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--yellow);
+      text-align: center;
+      padding: 20px;
+    }
+
+    .now-playing-info {
+      padding: 14px 18px;
+      background: var(--yellow-light);
+      border-top: 2px solid var(--yellow);
+    }
+    .now-playing-info h3 { color: var(--red-dark); margin-bottom: 6px; }
+    .meta-badges { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; }
+    .badge {
+      background: var(--red);
+      color: var(--white);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .badge.yellow { background: var(--yellow); color: var(--red-dark); }
+
+    .content-panel {
+      background: var(--white);
+      border: 2px solid var(--yellow-dark);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      background: var(--red-light);
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--red);
+      margin-bottom: 18px;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--red-dark);
+      margin-bottom: 4px;
+    }
+    .filter-group select, .filter-group input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid var(--red);
+      border-radius: 6px;
+      background: var(--white);
+      font-size: 0.9rem;
+    }
+
+    .day-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .day-pill {
+      padding: 7px 14px;
+      border-radius: 20px;
+      border: 2px solid var(--red);
+      background: var(--white);
+      color: var(--red-dark);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .day-pill.active { background: var(--red); color: var(--yellow); }
+
+    .group-block {
+      margin-bottom: 18px;
+      border: 1.5px solid var(--yellow-dark);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .group-title {
+      background: linear-gradient(90deg, var(--yellow), #fde047);
+      color: var(--red-dark);
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 1rem;
+      border-bottom: 2px solid var(--red);
+    }
+    .chapter-subheader {
+      background: var(--red-light);
+      color: var(--red-dark);
+      padding: 7px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-bottom: 1px solid #fecaca;
+    }
+
+    .video-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 14px;
+      border-bottom: 1px solid #f3f4f6;
+      cursor: pointer;
+      transition: background 0.2s;
+      gap: 10px;
+    }
+    .video-item:hover { background: var(--yellow-light); }
+    .video-item.playing { background: #fee2e2; border-left: 5px solid var(--red); }
+
+    .video-item-title { font-weight: 700; color: #111827; font-size: 0.95rem; }
+    .video-item-sub { font-size: 0.8rem; color: #4b5563; margin-top: 2px; }
+    .play-btn {
+      background: var(--red);
+      color: var(--yellow);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .status-msg { text-align: center; padding: 30px; color: var(--red-dark); font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>Shikshya Sathi Home Tuition</h1>
+      <p>Online Class &amp; Textbook Video Portal</p>
+    </div>
+
+    <div class="mode-switcher">
+      <button class="mode-btn active" id="btnRegularMode" onclick="switchMode('regular')">
+        Regular Mode (Textbook)
+      </button>
+      <button class="mode-btn" id="btnRecordedMode" onclick="switchMode('recorded')">
+        Recorded Video Mode (Day-Wise)
+      </button>
+    </div>
+  </header>
+
+  <div class="file-warning" id="fileWarning">
+    Notice: You opened this page via <code>file://</code>. YouTube blocks embedded videos on <code>file://</code> (Error 153). Please open it via VS Code <b>Live Server</b>, <b>localhost</b>, or host it online (GitHub Pages / Netlify).
+  </div>
+
+  <div class="container">
+    <div class="workspace half-view" id="workspace">
+
+      <!-- Video Player Panel -->
+      <div class="player-panel">
+        <div class="player-header">
+          <strong>Video Player</strong>
+          <div class="player-controls">
+            <button class="size-btn active" id="btnHalf" onclick="setPlayerSize('half')">Half (50%)</button>
+            <button class="size-btn" id="btnFull" onclick="setPlayerSize('full')">Full (100%)</button>
+            <button class="size-btn" onclick="openFullscreen()">Fullscreen</button>
+            <a class="size-btn" id="externalLinkBtn" href="#" target="_blank" rel="noopener" style="display:none;">Open on YouTube</a>
+          </div>
+        </div>
+
+        <div class="video-box" id="videoBox">
+          <div class="video-placeholder" id="placeholder">
+            <h2>Welcome to Shikshya Sathi</h2>
+            <p style="margin-top:8px; color:#fff;">Select any class video from the list to start watching.</p>
+          </div>
+          <iframe
+            id="ytPlayer"
+            style="display:none;"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <div class="now-playing-info" id="nowPlayingInfo">
+          <h3 id="npTitle">No video selected</h3>
+          <div class="meta-badges" id="npMeta"></div>
+        </div>
+      </div>
+
+      <!-- Video Browser Panel -->
+      <div class="content-panel">
+
+        <div id="regularFilters" class="filter-bar">
+          <div class="filter-group">
+            <label>Class</label>
+            <select id="regClass" onchange="populateSubjectFilter(); renderContent();"></select>
+          </div>
+          <div class="filter-group">
+            <label>Subject</label>
+            <select id="regSubject" onchange="populateSectionFilter(); renderContent();"></select>
+          </div>
+          <div class="filter-group">
+            <label>Section</label>
+            <select id="regSection" onchange="renderContent();"></select>
+          </div>
+          <div class="filter-group">
+            <label>Search Unit / Chapter</label>
+            <input type="text" id="regSearch" placeholder="Type unit or chapter..." oninput="renderContent()">
+          </div>
+        </div>
+
+        <div id="recordedFilters" style="display:none;">
+          <div class="filter-bar">
+            <div class="filter-group">
+              <label>Class</label>
+              <select id="recClass" onchange="renderContent();"></select>
+            </div>
+            <div class="filter-group">
+              <label>Subject (Optional)</label>
+              <select id="recSubject" onchange="renderContent();"></select>
+            </div>
+            <div class="filter-group">
+              <label>Specific Date</label>
+              <input type="date" id="recDatePicker" onchange="selectedDayFilter='custom'; updateDayPills(); renderContent();">
+            </div>
+          </div>
+
+          <div class="day-pills" id="dayPills">
+            <button class="day-pill active" data-day="all" onclick="setDayFilter('all')">All Days</button>
+            <button class="day-pill" data-day="0" onclick="setDayFilter('0')">Today's</button>
+            <button class="day-pill" data-day="1" onclick="setDayFilter('1')">Yesterday's</button>
+            <button class="day-pill" data-day="2" onclick="setDayFilter('2')">2 Days Ago</button>
+            <button class="day-pill" data-day="3" onclick="setDayFilter('3')">3 Days Ago</button>
+            <button class="day-pill" data-day="older" onclick="setDayFilter('older')">Older</button>
+          </div>
+        </div>
+
+        <div id="videoListContainer">
+          <div class="status-msg">Loading videos from Shikshya Sathi Server...</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTASQVCz4_j841HPk9SS1ApUHX0uVZ6-YbXluIEnYsiBvLf1TqJLp-n02ElqT8J3VpCg/exec";
+
+    if (window.location.protocol === "file:") {
+      document.getElementById("fileWarning").style.display = "block";
+    }
+
+    let allVideos = [];
+    let currentMode = "regular";
+    let selectedDayFilter = "all";
+    let currentlyPlayingKey = "";
+
+    function parseVideoUrls(input) {
+      if (!input) return { embedUrl: "", watchUrl: "" };
+      let str = input.trim();
+
+      const srcMatch = str.match(/src=["']([^"']+)["']/i);
+      if (srcMatch && srcMatch[1]) str = srcMatch[1];
+
+      const ytMatch = str.match(/(?:(?:youtube\.com|youtube-nocookie\.com)\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
+      if (ytMatch && ytMatch[1]) {
+        return {
+          embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&playsinline=1`,
+          watchUrl: `https://www.youtube.com/watch?v=${ytMatch[1]}`
+        };
+      }
+
+      const driveMatch = str.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+      if (driveMatch && driveMatch[1]) {
+        return {
+          embedUrl: `https://drive.google.com/file/d/${driveMatch[1]}/preview`,
+          watchUrl: `https://drive.google.com/file/d/${driveMatch[1]}/view`
+        };
+      }
+
+      return { embedUrl: str, watchUrl: str };
+    }
+
+    function getDaysAgo(dateStr) {
+      if (!dateStr) return null;
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return null;
+
+      const videoDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.round((today - videoDate) / (1000 * 60 * 60 * 24));
+    }
+
+    function getDayLabel(daysAgo, dateStr) {
+      if (daysAgo === 0) return `Today's Classes (${dateStr})`;
+      if (daysAgo === 1) return `Yesterday's Classes (${dateStr})`;
+      if (daysAgo === 2) return `2 Days Ago (${dateStr})`;
+      if (daysAgo === 3) return `3 Days Ago (${dateStr})`;
+      if (daysAgo > 3) return `${daysAgo} Days Ago (${dateStr})`;
+      if (daysAgo < 0) return `Upcoming / Scheduled (${dateStr})`;
+      return `Date: ${dateStr || "Unspecified"}`;
+    }
+
+    async function loadVideos() {
+      const container = document.getElementById("videoListContainer");
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const json = await res.json();
+        if (json.status === "success") {
+          allVideos = json.data;
+          initFilters();
+          renderContent();
+        } else {
+          container.innerHTML = `<div class="status-msg">Error: ${json.message}</div>`;
+        }
+      } catch (err) {
+        container.innerHTML = `<div class="status-msg">Could not load videos. Make sure Apps Script is deployed as "Anyone" and accessible.</div>`;
+      }
+    }
+
+    function uniqueValues(arr, key) {
+      return [...new Set(arr.map(item => item[key]).filter(Boolean))];
+    }
+
+    function fillSelect(selectId, values, defaultLabel) {
+      const sel = document.getElementById(selectId);
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">${defaultLabel}</option>`;
+      values.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = v;
+        sel.appendChild(opt);
+      });
+      if (values.includes(prev)) sel.value = prev;
+    }
+
+    function initFilters() {
+      const classes = uniqueValues(allVideos, "className");
+      fillSelect("regClass", classes, "All Classes");
+      fillSelect("recClass", classes, "All Classes");
+      fillSelect("recSubject", uniqueValues(allVideos, "subject"), "All Subjects");
+      populateSubjectFilter();
+    }
+
+    function populateSubjectFilter() {
+      const cls = document.getElementById("regClass").value;
+      const filtered = cls ? allVideos.filter(v => v.className === cls) : allVideos;
+      fillSelect("regSubject", uniqueValues(filtered, "subject"), "All Subjects");
+      populateSectionFilter();
+    }
+
+    function populateSectionFilter() {
+      const cls = document.getElementById("regClass").value;
+      const subj = document.getElementById("regSubject").value;
+      let filtered = allVideos;
+      if (cls) filtered = filtered.filter(v => v.className === cls);
+      if (subj) filtered = filtered.filter(v => v.subject === subj);
+      fillSelect("regSection", uniqueValues(filtered, "section"), "All Sections");
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById("btnRegularMode").classList.toggle("active", mode === "regular");
+      document.getElementById("btnRecordedMode").classList.toggle("active", mode === "recorded");
+      document.getElementById("regularFilters").style.display = mode === "regular" ? "grid" : "none";
+      document.getElementById("recordedFilters").style.display = mode === "recorded" ? "block" : "none";
+      renderContent();
+    }
+
+    function setDayFilter(val) {
+      selectedDayFilter = val;
+      document.getElementById("recDatePicker").value = "";
+      updateDayPills();
+      renderContent();
+    }
+
+    function updateDayPills() {
+      document.querySelectorAll(".day-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.day === selectedDayFilter);
+      });
+    }
+
+    function setPlayerSize(size) {
+      const ws = document.getElementById("workspace");
+      ws.classList.remove("half-view", "full-view");
+      ws.classList.add(size === "full" ? "full-view" : "half-view");
+      document.getElementById("btnHalf").classList.toggle("active", size === "half");
+      document.getElementById("btnFull").classList.toggle("active", size === "full");
+    }
+
+    function openFullscreen() {
+      const box = document.getElementById("videoBox");
+      if (box.requestFullscreen) box.requestFullscreen();
+      else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen();
+    }
+
+    function playVideo(video) {
+      const { embedUrl, watchUrl } = parseVideoUrls(video.videoLink);
+      const iframe = document.getElementById("ytPlayer");
+      const placeholder = document.getElementById("placeholder");
+      const extBtn = document.getElementById("externalLinkBtn");
+
+      if (!embedUrl) {
+        alert("Invalid video link!");
+        return;
+      }
+
+      currentlyPlayingKey = video.rowNumber || (video.videoLink + video.videoName);
+      placeholder.style.display = "none";
+      iframe.style.display = "block";
+      iframe.src = "";
+      setTimeout(() => { iframe.src = embedUrl; }, 30);
+
+      extBtn.href = watchUrl;
+      extBtn.style.display = "inline-block";
+
+      document.getElementById("npTitle").textContent = video.videoName || "Untitled Video";
+      document.getElementById("npMeta").innerHTML = `
+        ${video.className ? `<span class="badge">Class: ${video.className}</span>` : ""}
+        ${video.subject ? `<span class="badge yellow">${video.subject}</span>` : ""}
+        ${video.section ? `<span class="badge">Sec: ${video.section}</span>` : ""}
+        ${video.unit ? `<span class="badge yellow">${video.unit}</span>` : ""}
+        ${video.chapter ? `<span class="badge">${video.chapter}</span>` : ""}
+        ${video.date ? `<span class="badge yellow">Date: ${video.date}</span>` : ""}
+      `;
+
+      renderContent();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderContent() {
+      const container = document.getElementById("videoListContainer");
+      container.innerHTML = "";
+
+      if (allVideos.length === 0) {
+        container.innerHTML = `<div class="status-msg">No videos uploaded yet.</div>`;
+        return;
+      }
+
+      if (currentMode === "regular") {
+        renderRegularTextbookMode(container);
+      } else {
+        renderRecordedDayMode(container);
+      }
+    }
+
+    function renderRegularTextbookMode(container) {
+      const cls = document.getElementById("regClass").value;
+      const subj = document.getElementById("regSubject").value;
+      const sec = document.getElementById("regSection").value;
+      const search = document.getElementById("regSearch").value.toLowerCase().trim();
+
+      const filtered = allVideos.filter(v => {
+        if (cls && v.className !== cls) return false;
+        if (subj && v.subject !== subj) return false;
+        if (sec && v.section !== sec) return false;
+        if (search) {
+          const text = `${v.unit} ${v.chapter} ${v.videoName} ${v.subject}`.toLowerCase();
+          if (!text.includes(search)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="status-msg">No textbook videos found for this selection.</div>`;
+        return;
+      }
+
+      const unitsMap = {};
+      filtered.forEach(v => {
+        const unitKey = `${v.className || "General"} • ${v.subject || "Subject"}${v.unit ? ` — ${v.unit}` : ""}`;
+        const chapKey = v.chapter || "";
+        if (!unitsMap[unitKey]) unitsMap[unitKey] = {};
+        if (!unitsMap[unitKey][chapKey]) unitsMap[unitKey][chapKey] = [];
+        unitsMap[unitKey][chapKey].push(v);
+      });
+
+      Object.keys(unitsMap).forEach(unitKey => {
+        const block = document.createElement("div");
+        block.className = "group-block";
+
+        const title = document.createElement("div");
+        title.className = "group-title";
+        title.textContent = unitKey;
+        block.appendChild(title);
+
+        const chapters = unitsMap[unitKey];
+        Object.keys(chapters).forEach(chapKey => {
+          if (chapKey) {
+            const chapDiv = document.createElement("div");
+            chapDiv.className = "chapter-subheader";
+            chapDiv.textContent = `Chapter: ${chapKey}`;
+            block.appendChild(chapDiv);
+          }
+
+          chapters[chapKey].forEach(v => {
+            block.appendChild(createVideoItemElement(v));
+          });
+        });
+
+        container.appendChild(block);
+      });
+    }
+
+    function renderRecordedDayMode(container) {
+      const cls = document.getElementById("recClass").value;
+      const subj = document.getElementById("recSubject").value;
+      const customDate = document.getElementById("recDatePicker").value;
+
+      let filtered = allVideos.filter(v => {
+        if (cls && v.className !== cls) return false;
+        if (subj && v.subject !== subj) return false;
+
+        const daysAgo = getDaysAgo(v.date);
+        if (selectedDayFilter === "custom" && customDate) {
+          return v.date === customDate;
+        } else if (["0", "1", "2", "3"].includes(selectedDayFilter)) {
+          return daysAgo === Number(selectedDayFilter);
+        } else if (selectedDayFilter === "older") {
+          return daysAgo > 3;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="status-msg">No recorded online classes found for this day/filter.</div>`;
+        return;
+      }
+
+      const dayGroups = {};
+      filtered.forEach(v => {
+        const daysAgo = getDaysAgo(v.date);
+        const label = getDayLabel(daysAgo, v.date);
+        if (!dayGroups[label]) dayGroups[label] = [];
+        dayGroups[label].push(v);
+      });
+
+      Object.keys(dayGroups).forEach(label => {
+        const block = document.createElement("div");
+        block.className = "group-block";
+
+        const title = document.createElement("div");
+        title.className = "group-title";
+        title.textContent = label;
+        block.appendChild(title);
+
+        dayGroups[label].forEach(v => {
+          block.appendChild(createVideoItemElement(v));
+        });
+
+        container.appendChild(block);
+      });
+    }
+
+    function createVideoItemElement(v) {
+      const item = document.createElement("div");
+      const key = v.rowNumber || (v.videoLink + v.videoName);
+      const isPlaying = currentlyPlayingKey === key;
+      item.className = "video-item" + (isPlaying ? " playing" : "");
+      item.onclick = () => playVideo(v);
+
+      item.innerHTML = `
+        <div>
+          <div class="video-item-title">${v.videoName || "Class Video"}</div>
+          <div class="video-item-sub">
+            Class: <b>${v.className}</b> | Subject: <b>${v.subject}</b>
+            ${v.section ? `| Sec: ${v.section}` : ""}
+            ${v.unit ? `| ${v.unit}` : ""}
+            ${v.chapter ? `| ${v.chapter}` : ""}
+            ${v.date ? `| ${v.date}` : ""}
+          </div>
+        </div>
+        <button class="play-btn">${isPlaying ? "Playing" : "Watch"}</button>
+      `;
+      return item;
+    }
+
+    loadVideos();
+  </script>
+</body>
+</html>
